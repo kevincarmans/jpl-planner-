@@ -1,7 +1,152 @@
-Bewerken met de Documenten-app
-Voer aanpassingen uit, voeg reacties toe en deel items met anderen, zodat iedereen ze tegelijk kan bewerken.
-NEE, BEDANKTDE APP GEBRUIKEN
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JPL Fantasy Planner 2026–2027</title>
+  <style>
+    :root { --bg: #0f172a; --card: #1e293b; --text: #f8fafc; --muted: #94a3b8; --accent: #38bdf8; --border: #334155; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); padding: 16px; }
+    .wrap { max-width: 960px; margin: 0 auto; }
+    h1 { margin: 0 0 4px; font-size: 1.4rem; }
+    .sub { color: var(--muted); font-size: 0.9rem; margin-bottom: 14px; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    button { background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 8px 12px; border-radius: 8px; cursor: pointer; font-weight: 600; }
+    button.active { background: var(--accent); color: #0f172a; border-color: var(--accent); }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    th { color: var(--muted); font-size: 0.8rem; text-transform: uppercase; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .badge { font-size: 0.8rem; color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>JPL Fantasy Planner</h1>
+    <div id="subtitle" class="sub"></div>
+    <div class="tabs">
+      <button data-tab="ticker" class="active">Fixture Ticker</button>
+      <button data-tab="cs">Clean Sheet %</button>
+      <button data-tab="eg">EG &amp; EGC</button>
+      <button data-tab="caps">Captain Picks</button>
+    </div>
+    <div class="toolbar">
+      <span id="meta" class="badge"></span>
+      <button id="shareBtn" type="button">Kopieer WhatsApp-tekst</button>
+    </div>
+    <div id="panel" class="card"></div>
+  </div>
+  <script>
+    const DATA = {
+      lastUpdated: "25 dec 2026",
+      subtitle: "Jupiler Pro League 2026–2027 · 18 clubs · Stand & vorm na SD 15",
+      matchdayDates: { "16": "26–27 dec · Bevestigd", "17": "15–17 jan · Bevestigd" },
+      clubs: [
+        { code: "USG", name: "Royale Union SG", pts: 39, gf: 40, ga: 10, hEg: 2.64, hEgc: 0.68, aEg: 2.55, aEgc: 0.72, str: 1.32 },
+        { code: "CLU", name: "Club Brugge", pts: 35, gf: 37, ga: 16, hEg: 1.72, hEgc: 1.05, aEg: 2.45, aEgc: 1.15, str: 1.28 },
+        { code: "AND", name: "RSC Anderlecht", pts: 31, gf: 21, ga: 12, hEg: 1.65, hEgc: 0.74, aEg: 1.25, aEgc: 0.88, str: 1.18 },
+        { code: "GNT", name: "KAA Gent", pts: 29, gf: 25, ga: 15, hEg: 1.75, hEgc: 0.96, aEg: 1.62, aEgc: 1.05, str: 1.12 },
+        { code: "CHA", name: "Sporting Charleroi", pts: 29, gf: 30, ga: 21, hEg: 2.14, hEgc: 1.24, aEg: 1.83, aEgc: 1.48, str: 1.10 },
+        { code: "GNK", name: "KRC Genk", pts: 22, gf: 27, ga: 22, hEg: 2.18, hEgc: 1.32, aEg: 1.42, aEgc: 1.58, str: 1.07 },
+        { code: "STA", name: "Standard Luik", pts: 21, gf: 25, ga: 24, hEg: 1.85, hEgc: 1.48, aEg: 1.48, aEgc: 1.72, str: 1.02 },
+        { code: "ZWA", name: "SV Zulte Waregem", pts: 19, gf: 23, ga: 27, hEg: 1.67, hEgc: 1.62, aEg: 1.35, aEgc: 1.92, str: 0.97 },
+        { code: "BEV", name: "SK Beveren", pts: 18, gf: 18, ga: 24, hEg: 1.35, hEgc: 1.42, aEg: 1.02, aEgc: 1.78, str: 0.94 },
+        { code: "LOM", name: "Lommel SK", pts: 18, gf: 20, ga: 20, hEg: 1.45, hEgc: 1.25, aEg: 1.22, aEgc: 1.45, str: 0.95 },
+        { code: "WES", name: "KVC Westerlo", pts: 17, gf: 30, ga: 37, hEg: 2.15, hEgc: 2.25, aEg: 1.82, aEgc: 2.58, str: 0.96 },
+        { code: "STV", name: "STVV", pts: 17, gf: 34, ga: 30, hEg: 2.42, hEgc: 1.85, aEg: 2.05, aEgc: 2.15, str: 1.00 },
+        { code: "OHL", name: "OH Leuven", pts: 16, gf: 16, ga: 21, hEg: 1.22, hEgc: 1.32, aEg: 0.95, aEgc: 1.52, str: 0.91 },
+        { code: "ANT", name: "Royal Antwerp FC", pts: 16, gf: 23, ga: 29, hEg: 1.65, hEgc: 1.78, aEg: 1.42, aEgc: 2.08, str: 0.93 },
+        { code: "CER", name: "Cercle Brugge", pts: 16, gf: 21, ga: 29, hEg: 1.54, hEgc: 1.75, aEg: 1.28, aEgc: 2.10, str: 0.90 },
+        { code: "KVM", name: "KV Mechelen", pts: 13, gf: 16, ga: 33, hEg: 1.18, hEgc: 2.05, aEg: 0.96, aEgc: 2.35, str: 0.85 },
+        { code: "LAL", name: "RAAL La Louvière", pts: 12, gf: 20, ga: 32, hEg: 1.45, hEgc: 1.98, aEg: 1.15, aEgc: 2.28, str: 0.84 },
+        { code: "KVK", name: "KV Kortrijk", pts: 6, gf: 8, ga: 32, hEg: 0.68, hEgc: 1.95, aEg: 0.45, aEgc: 2.32, str: 0.76 }
+      ],
+      fixtures: {
+        "16": [
+          { h: "CLU", a: "CHA", kick: "26/12 13:30 CET", status: "Bevestigd" },
+          { h: "KVK", a: "CER", kick: "26/12 16:00 CET", status: "Bevestigd" },
+          { h: "OHL", a: "WES", kick: "26/12 18:15 CET", status: "Bevestigd" },
+          { h: "LAL", a: "BEV", kick: "26/12 20:45 CET", status: "Bevestigd" },
+          { h: "STA", a: "USG", kick: "26/12 20:45 CET", status: "Bevestigd" },
+          { h: "AND", a: "STV", kick: "27/12 13:30 CET", status: "Bevestigd" },
+          { h: "GNK", a: "LOM", kick: "27/12 16:00 CET", status: "Bevestigd" },
+          { h: "GNT", a: "ANT", kick: "27/12 18:30 CET", status: "Bevestigd" },
+          { h: "KVM", a: "ZWA", kick: "27/12 19:15 CET", status: "Bevestigd" }
+        ],
+        "17": [
+          { h: "BEV", a: "CLU", kick: "15/01 20:45 CET", status: "Bevestigd" },
+          { h: "LOM", a: "AND", kick: "16/01 16:00 CET", status: "Bevestigd" },
+          { h: "USG", a: "LAL", kick: "16/01 18:15 CET", status: "Bevestigd" },
+          { h: "ANT", a: "KVM", kick: "16/01 20:45 CET", status: "Bevestigd" },
+          { h: "WES", a: "KVK", kick: "16/01 20:45 CET", status: "Bevestigd" },
+          { h: "STV", a: "STA", kick: "17/01 13:30 CET", status: "Bevestigd" },
+          { h: "CER", a: "GNK", kick: "17/01 16:00 CET", status: "Bevestigd" },
+          { h: "CHA", a: "GNT", kick: "17/01 18:30 CET", status: "Bevestigd" },
+          { h: "ZWA", a: "OHL", kick: "17/01 19:15 CET", status: "Bevestigd" }
+        ]
+      },
+      players: [
+        { id: "f1", name: "Nicolò Tresoldi", club: "CLU", pos: "FWD", g: 11, a: 2, rating: 7.5, risk: "safe" },
+        { id: "m1", name: "Hans Vanaken", club: "CLU", pos: "MID", g: 4, a: 4, rating: 7.6, risk: "safe" },
+        { id: "f2", name: "Kasper Dolberg", club: "AND", pos: "FWD", g: 9, a: 2, rating: 7.4, risk: "safe" },
+        { id: "f3", name: "Promise David", club: "USG", pos: "FWD", g: 8, a: 2, rating: 7.3, risk: "safe" },
+        { id: "d1", name: "Kevin Mac Allister", club: "USG", pos: "DEF", g: 2, a: 1, rating: 7.3, risk: "safe" },
+        { id: "gk1", name: "Colin Coosemans", club: "AND", pos: "GK", g: 0, a: 0, rating: 7.1, risk: "safe" }
+      ]
+    };
 
-External Matchday & Player Data Feed
+    const byCode = Object.fromEntries(DATA.clubs.map(c => [c.code, c]));
+    let activeTab = "ticker";
+    const panel = document.getElementById("panel");
+    document.getElementById("subtitle").textContent = DATA.subtitle;
+    document.getElementById("meta").textContent = "Update: " + DATA.lastUpdated + " · 1-bestand modus";
 
-{ "lastUpdated": "25 dec 2026", "subtitle": "Jupiler Pro League 2026–2027 · 18 clubs · Stand & vorm na SD 15 · Impliciete odds-moeilijkheid op de achtergrond", "activeMatchdays": [16, 17], "matchdayDates": { "16": "26–27 dec · Bevestigd", "17": "15–17 jan · Bevestigd" }, "clubs": [ { "code": "USG", "name": "Royale Union SG", "pts": 39, "gf": 40, "ga": 10, "hEg": 2.65, "hEgc": 0.68, "aEg": 2.55, "aEgc": 0.72, "str": 1.32 }, { "code": "CLU", "name": "Club Brugge", "pts": 35, "gf": 37, "ga": 16, "hEg": 2.64, "hEgc": 1.05, "aEg": 2.45, "aEgc": 1.15, "str": 1.28 }, { "code": "AND", "name": "RSC Anderlecht", "pts": 31, "gf": 21, "ga": 12, "hEg": 1.65, "hEgc": 0.74, "aEg": 1.25, "aEgc": 0.88, "str": 1.18 }, { "code": "GNT", "name": "KAA Gent", "pts": 29, "gf": 25, "ga": 15, "hEg": 1.75, "hEgc": 0.96, "aEg": 1.62, "aEgc": 1.05, "str": 1.12 }, { "code": "CHA", "name": "Sporting Charleroi", "pts": 29, "gf": 30, "ga": 21, "hEg": 2.14, "hEgc": 1.24, "aEg": 1.83, "aEgc": 1.48, "str": 1.10 }, { "code": "GNK", "name": "KRC Genk", "pts": 22, "gf": 27, "ga": 22, "hEg": 2.18, "hEgc": 1.32, "aEg": 1.42, "aEgc": 1.58, "str": 1.07 }, { "code": "STA", "name": "Standard Luik", "pts": 21, "gf": 25, "ga": 24, "hEg": 1.85, "hEgc": 1.48, "aEg": 1.48, "aEgc": 1.72, "str": 1.02 }, { "code": "ZWA", "name": "SV Zulte Waregem", "pts": 19, "gf": 23, "ga": 27, "hEg": 1.67, "hEgc": 1.62, "aEg": 1.35, "aEgc": 1.92, "str": 0.97 }, { "code": "BEV", "name": "SK Beveren", "pts": 18, "gf": 18, "ga": 24, "hEg": 1.35, "hEgc": 1.42, "aEg": 1.02, "aEgc": 1.78, "str": 0.94 }, { "code": "LOM", "name": "Lommel SK", "pts": 18, "gf": 20, "ga": 20, "hEg": 1.45, "hEgc": 1.25, "aEg": 1.22, "aEgc": 1.45, "str": 0.95 }, { "code": "WES", "name": "KVC Westerlo", "pts": 17, "gf": 30, "ga": 37, "hEg": 2.15, "hEgc": 2.25, "aEg": 1.82, "aEgc": 2.58, "str": 0.96 }, { "code": "STV", "name": "STVV", "pts": 17, "gf": 34, "ga": 30, "hEg": 2.42, "hEgc": 1.85, "aEg": 2.05, "aEgc": 2.15, "str": 1.00 }, { "code": "OHL", "name": "OH Leuven", "pts": 16, "gf": 16, "ga": 21, "hEg": 1.22, "hEgc": 1.32, "aEg": 0.95, "aEgc": 1.52, "str": 0.91 }, { "code": "ANT", "name": "Royal Antwerp FC", "pts": 16, "gf": 23, "ga": 29, "hEg": 1.65, "hEgc": 1.78, "aEg": 1.42, "aEgc": 2.08, "str": 0.93 }, { "code": "CER", "name": "Cercle Brugge", "pts": 16, "gf": 21, "ga": 29, "hEg": 1.54, "hEgc": 1.75, "aEg": 1.28, "aEgc": 2.10, "str": 0.90 }, { "code": "KVM", "name": "KV Mechelen", "pts": 13, "gf": 16, "ga": 33, "hEg": 1.18, "hEgc": 2.05, "aEg": 0.96, "aEgc": 2.35, "str": 0.85 }, { "code": "LAL", "name": "RAAL La Louvière", "pts": 12, "gf": 20, "ga": 32, "hEg": 1.45, "hEgc": 1.98, "aEg": 1.15, "aEgc": 2.28, "str": 0.84 }, { "code": "KVK", "name": "KV Kortrijk", "pts": 6, "gf": 8, "ga": 32, "hEg": 0.68, "hEgc": 1.95, "aEg": 0.45, "aEgc": 2.32, "str": 0.76 } ], "fixtures": { "16": [ { "h": "CLU", "a": "CHA", "kick": "26/12 13:30 CET", "status": "Bevestigd" }, { "h": "KVK", "a": "CER", "kick": "26/12 16:00 CET", "status": "Bevestigd" }, { "h": "OHL", "a": "WES", "kick": "26/12 18:15 CET", "status": "Bevestigd" }, { "h": "LAL", "a": "BEV", "kick": "26/12 20:45 CET", "status": "Bevestigd" }, { "h": "STA", "a": "USG", "kick": "26/12 20:45 CET", "status": "Bevestigd" }, { "h": "AND", "a": "STV", "kick": "27/12 13:30 CET", "status": "Bevestigd" }, { "h": "GNK", "a": "LOM", "kick": "27/12 16:00 CET", "status": "Bevestigd" }, { "h": "GNT", "a": "ANT", "kick": "27/12 18:30 CET", "status": "Bevestigd" }, { "h": "KVM", "a": "ZWA", "kick": "27/12 19:15 CET", "status": "Bevestigd" } ], "17": [ { "h": "BEV", "a": "CLU", "kick": "15/01 20:45 CET", "status": "Bevestigd" }, { "h": "LOM", "a": "AND", "kick": "16/01 16:00 CET", "status": "Bevestigd" }, { "h": "USG", "a": "LAL", "kick": "16/01 18:15 CET", "status": "Bevestigd" }, { "h": "ANT", "a": "KVM", "kick": "16/01 20:45 CET", "status": "Bevestigd" }, { "h": "WES", "a": "KVK", "kick": "16/01 20:45 CET", "status": "Bevestigd" }, { "h": "STV", "a": "STA", "kick": "17/01 13:30 CET", "status": "Bevestigd" }, { "h": "CER", "a": "GNK", "kick": "17/01 16:00 CET", "status": "Bevestigd" }, { "h": "CHA", "a": "GNT", "kick": "17/01 18:30 CET", "status": "Bevestigd" }, { "h": "ZWA", "a": "OHL", "kick": "17/01 19:15 CET", "status": "Bevestigd" } ] }, "players": [ { "id": "f1", "name": "Nicolò Tresoldi", "club": "CLU", "pos": "FWD", "g": 11, "a": 2, "rating": 7.5, "risk": "safe" }, { "id": "m1", "name": "Hans Vanaken", "club": "CLU", "pos": "MID", "g": 4, "a": 4, "rating": 7.6, "risk": "safe" }, { "id": "f2", "name": "Kasper Dolberg", "club": "AND", "pos": "FWD", "g": 9, "a": 2, "rating": 7.4, "risk": "safe" }, { "id": "f3", "name": "Promise David", "club": "USG", "pos": "FWD", "g": 8, "a": 2, "rating": 7.3, "risk": "safe" }, { "id": "d1", "name": "Kevin Mac Allister", "club": "USG", "pos": "DEF", "g": 2, "a": 1, "rating": 7.3, "risk": "safe" }, { "id": "gk1", "name": "Colin Coosemans", "club": "AND", "pos": "GK", "g": 0, "a": 0, "rating": 7.3, "risk": "safe" }, { "id": "m2", "name": "Bryan Heynen", "club": "GNK", "pos": "MID", "g": 5, "a": 4, "rating": 7.4, "risk": "balanced" }, { "id": "d2", "name": "Shogo Taniguchi", "club": "GNT", "pos": "DEF", "g": 1, "a": 1, "rating": 7.2, "risk": "balanced" }, { "id": "gk2", "name": "Davy Roef", "club": "GNT", "pos": "GK", "g": 0, "a": 0, "rating": 7.2, "risk": "balanced" }, { "id": "f5", "name": "Norman Bassette", "club": "WES", "pos": "FWD", "g": 10, "a": 1, "rating": 7.2, "risk": "differential" }, { "id": "f4", "name": "Vincent Janssen", "club": "ANT", "pos": "FWD", "g": 7, "a": 2, "rating": 7.2, "risk": "differential" }, { "id": "d3", "name": "Marlon Fossey", "club": "STA", "pos": "DEF", "g": 2, "a": 3, "rating": 7.1, "risk": "differential" } ] }
+    function csProb(egc) {
+      return Math.round(Math.exp(-Math.max(0, egc)) * 100);
+    }
+
+    function render() {
+      const rows = [];
+      if (activeTab === "ticker") {
+        const list = ["16", "17"].flatMap(sd => DATA.fixtures[sd].map(f => ({ sd, ...f })));
+        panel.innerHTML = "<table><thead><tr><th>SD</th><th>Aftrap</th><th>Thuis</th><th>Uit</th><th>Status</th></tr></thead><tbody>" +
+          list.map(f => `<tr><td>SD ${f.sd}</td><td>${f.kick}</td><td>${f.h}</td><td>${f.a}</td><td>${f.status}</td></tr>`).join("") + "</tbody></table>";
+      } else if (activeTab === "cs") {
+        const list = ["16", "17"].flatMap(sd => DATA.fixtures[sd].flatMap(f => [
+          { sd, club: f.h, opp: f.a, egc: byCode[f.h].hEgc },
+          { sd, club: f.a, opp: f.h, egc: byCode[f.a].aEgc }
+        ])).sort((a, b) => csProb(b.egc) - csProb(a.egc));
+        panel.innerHTML = "<table><thead><tr><th>SD</th><th>Club</th><th>Tegen</th><th>EGC</th><th>CS %</th></tr></thead><tbody>" +
+          list.map(r => `<tr><td>SD ${r.sd}</td><td>${r.club}</td><td>${r.opp}</td><td>${r.egc.toFixed(2)}</td><td>${csProb(r.egc)}%</td></tr>`).join("") + "</tbody></table>";
+      } else if (activeTab === "eg") {
+        const list = [...DATA.clubs].sort((a, b) => (b.hEg + b.aEg) - (a.hEg + a.aEg));
+        panel.innerHTML = "<table><thead><tr><th>Club</th><th>Pts</th><th>GF/GA</th><th>Thuis EG</th><th>Uit EG</th><th>Thuis EGC</th><th>Uit EGC</th></tr></thead><tbody>" +
+          list.map(c => `<tr><td>${c.name} (${c.code})</td><td>${c.pts}</td><td>${c.gf}/${c.ga}</td><td>${c.hEg.toFixed(2)}</td><td>${c.aEg.toFixed(2)}</td><td>${c.hEgc.toFixed(2)}</td><td>${c.aEgc.toFixed(2)}</td></tr>`).join("") + "</tbody></table>";
+      } else {
+        const list = [...DATA.players].sort((a, b) => b.rating - a.rating);
+        panel.innerHTML = "<table><thead><tr><th>Speler</th><th>Club</th><th>Pos</th><th>G / A</th><th>Rating</th></tr></thead><tbody>" +
+          list.map(p => `<tr><td>${p.name}</td><td>${p.club}</td><td>${p.pos}</td><td>${p.g} / ${p.a}</td><td>${p.rating.toFixed(1)}</td></tr>`).join("") + "</tbody></table>";
+      }
+    }
+
+    document.querySelectorAll(".tabs button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tabs button").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeTab = btn.dataset.tab;
+        render();
+      });
+    });
+
+    document.getElementById("shareBtn").addEventListener("click", async () => {
+      const top = DATA.players.slice(0, 3).map(p => p.name).join(", ");
+      const txt = `JPL Fantasy Planner (SD 16–17): https://kevincarmans.github.io/jpl-planner-/ · Top picks: ${top}`;
+      try { await navigator.clipboard.writeText(txt); alert("Gekopieerd voor WhatsApp."); } catch { prompt("Kopieer tekst:", txt); }
+    });
+
+    render();
+  </script>
+</body>
+</html>
