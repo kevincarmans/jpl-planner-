@@ -1,0 +1,267 @@
+<!-- ... existing code ... -->
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white">JPL Fantasy Planner</h1>
+                        <span id="badge-matchdays" class="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-[11px] font-bold">SD 16–17 Bevestigd</span>
+                        <span id="data-source-badge" class="px-2 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-slate-300 text-[11px] font-semibold">Laden...</span>
+                    </div>
+                    <p id="header-subtitle" class="text-xs text-slate-400">Jupiler Pro League 2026–2027 · 18 clubs · Stand &amp; vorm na SD 15 · Impliciete odds-moeilijkheid op de achtergrond</p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <div class="inline-flex rounded-xl bg-[#111827] p-1 border border-slate-800">
+                    <button id="hz-btn-1" data-hz="1" onclick="setTickerHorizon(1)" class="hz-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white cursor-pointer">SD 16</button>
+                    <button id="hz-btn-2" data-hz="2" onclick="setTickerHorizon(2)" class="hz-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-cyan-500 text-slate-950 cursor-pointer">2 SD</button>
+                </div>
+            </div>
+        </div>
+<!-- ... existing code ... -->
+            <button data-tab="captains" onclick="switchTab('captains')" id="tab-btn-captains" class="tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap cursor-pointer">
+                Captain Picks (SD 16)
+            </button>
+        </nav>
+    </header>
+<!-- ... existing code ... -->
+        // Alle 18 clubs van de Jupiler Pro League 2026-2027 (incl. BEV) met post-SD 15 thuis/uit-statistieken
+        // Impliciete odds-sterkte (str) zit uitsluitend onder de hood voor moeilijkheidsgraad & verwachtingen.
+        let CLUBS = [
+            { code: 'USG', name: 'Royale Union SG',    pts: 39, gf: 40, ga: 10, hEg: 2.65, hEgc: 0.68, aEg: 2.55, aEgc: 0.72, str: 1.32 },
+            { code: 'CLU', name: 'Club Brugge',        pts: 35, gf: 37, ga: 16, hEg: 2.64, hEgc: 1.05, aEg: 2.45, aEgc: 1.15, str: 1.28 },
+            { code: 'AND', name: 'RSC Anderlecht',     pts: 31, gf: 21, ga: 12, hEg: 1.65, hEgc: 0.74, aEg: 1.25, aEgc: 0.88, str: 1.18 },
+            { code: 'GNT', name: 'KAA Gent',           pts: 29, gf: 25, ga: 15, hEg: 1.75, hEgc: 0.96, aEg: 1.62, aEgc: 1.05, str: 1.12 },
+            { code: 'CHA', name: 'Sporting Charleroi', pts: 29, gf: 30, ga: 21, hEg: 2.14, hEgc: 1.24, aEg: 1.83, aEgc: 1.48, str: 1.10 },
+            { code: 'GNK', name: 'KRC Genk',           pts: 22, gf: 27, ga: 22, hEg: 2.18, hEgc: 1.32, aEg: 1.42, aEgc: 1.58, str: 1.07 },
+            { code: 'STA', name: 'Standard Luik',      pts: 21, gf: 25, ga: 24, hEg: 1.85, hEgc: 1.48, aEg: 1.48, aEgc: 1.72, str: 1.02 },
+            { code: 'ZWA', name: 'SV Zulte Waregem',   pts: 19, gf: 23, ga: 27, hEg: 1.67, hEgc: 1.62, aEg: 1.35, aEgc: 1.92, str: 0.97 },
+            { code: 'BEV', name: 'SK Beveren',         pts: 18, gf: 18, ga: 24, hEg: 1.35, hEgc: 1.42, aEg: 1.02, aEgc: 1.78, str: 0.94 },
+            { code: 'LOM', name: 'Lommel SK',          pts: 18, gf: 20, ga: 20, hEg: 1.45, hEgc: 1.25, aEg: 1.22, aEgc: 1.45, str: 0.95 },
+            { code: 'WES', name: 'KVC Westerlo',       pts: 17, gf: 30, ga: 37, hEg: 2.15, hEgc: 2.25, aEg: 1.82, aEgc: 2.58, str: 0.96 },
+            { code: 'STV', name: 'STVV',               pts: 17, gf: 34, ga: 30, hEg: 2.42, hEgc: 1.85, aEg: 2.05, aEgc: 2.15, str: 1.00 },
+            { code: 'OHL', name: 'OH Leuven',          pts: 16, gf: 16, ga: 21, hEg: 1.22, hEgc: 1.32, aEg: 0.95, aEgc: 1.52, str: 0.91 },
+            { code: 'ANT', name: 'Royal Antwerp FC',   pts: 16, gf: 23, ga: 29, hEg: 1.65, hEgc: 1.78, aEg: 1.42, aEgc: 2.08, str: 0.93 },
+            { code: 'CER', name: 'Cercle Brugge',      pts: 16, gf: 21, ga: 29, hEg: 1.54, hEgc: 1.75, aEg: 1.28, aEgc: 2.10, str: 0.90 },
+            { code: 'KVM', name: 'KV Mechelen',        pts: 13, gf: 16, ga: 33, hEg: 1.18, hEgc: 2.05, aEg: 0.96, aEgc: 2.35, str: 0.85 },
+            { code: 'LAL', name: 'RAAL La Louvière',   pts: 12, gf: 20, ga: 32, hEg: 1.45, hEgc: 1.98, aEg: 1.15, aEgc: 2.28, str: 0.84 },
+            { code: 'KVK', name: 'KV Kortrijk',        pts: 6,  gf: 8,  ga: 32, hEg: 0.68, hEgc: 1.95, aEg: 0.45, aEgc: 2.32, str: 0.76 }
+        ];
+        let CLUB_MAP = Object.fromEntries(CLUBS.map(c => [c.code, c]));
+        let AVG_HOME_EG = CLUBS.reduce((s, c) => s + c.hEg, 0) / CLUBS.length;
+        let AVG_AWAY_EG = CLUBS.reduce((s, c) => s + c.aEg, 0) / CLUBS.length;
+
+        // Bevestigde wedstrijden voor SD 16 (26–27 dec 2026) en SD 17 (15–17 jan 2027) met CET-aanvangstijden
+        let CONFIRMED_FIXTURES = {
+            16: [
+                { h: 'CLU', a: 'CHA', kick: '26/12 13:30 CET', status: 'Bevestigd' },
+                { h: 'KVK', a: 'CER', kick: '26/12 16:00 CET', status: 'Bevestigd' },
+                { h: 'OHL', a: 'WES', kick: '26/12 18:15 CET', status: 'Bevestigd' },
+                { h: 'LAL', a: 'BEV', kick: '26/12 20:45 CET', status: 'Bevestigd' },
+                { h: 'STA', a: 'USG', kick: '26/12 20:45 CET', status: 'Bevestigd' },
+                { h: 'AND', a: 'STV', kick: '27/12 13:30 CET', status: 'Bevestigd' },
+                { h: 'GNK', a: 'LOM', kick: '27/12 16:00 CET', status: 'Bevestigd' },
+                { h: 'GNT', a: 'ANT', kick: '27/12 18:30 CET', status: 'Bevestigd' },
+                { h: 'KVM', a: 'ZWA', kick: '27/12 19:15 CET', status: 'Bevestigd' }
+            ],
+            17: [
+                { h: 'BEV', a: 'CLU', kick: '15/01 20:45 CET', status: 'Bevestigd' },
+                { h: 'LOM', a: 'AND', kick: '16/01 16:00 CET', status: 'Bevestigd' },
+                { h: 'USG', a: 'LAL', kick: '16/01 18:15 CET', status: 'Bevestigd' },
+                { h: 'ANT', a: 'KVM', kick: '16/01 20:45 CET', status: 'Bevestigd' },
+                { h: 'WES', a: 'KVK', kick: '16/01 20:45 CET', status: 'Bevestigd' },
+                { h: 'STV', a: 'STA', kick: '17/01 13:30 CET', status: 'Bevestigd' },
+                { h: 'CER', a: 'GNK', kick: '17/01 16:00 CET', status: 'Bevestigd' },
+                { h: 'CHA', a: 'GNT', kick: '17/01 18:30 CET', status: 'Bevestigd' },
+                { h: 'ZWA', a: 'OHL', kick: '17/01 19:15 CET', status: 'Bevestigd' }
+            ]
+        };
+
+        // Geverifieerde 2026-2027 spelersdatabase (na SD 15) voor Captain Picks
+        let PLAYERS = [
+            { id: 'f1',  name: 'Nicolò Tresoldi',    club: 'CLU', pos: 'FWD', g: 11, a: 2, rating: 7.5, risk: 'safe' },
+            { id: 'm1',  name: 'Hans Vanaken',       club: 'CLU', pos: 'MID', g: 4,  a: 4, rating: 7.6, risk: 'safe' },
+            { id: 'f2',  name: 'Kasper Dolberg',     club: 'AND', pos: 'FWD', g: 9,  a: 2, rating: 7.4, risk: 'safe' },
+            { id: 'f3',  name: 'Promise David',      club: 'USG', pos: 'FWD', g: 8,  a: 2, rating: 7.3, risk: 'safe' },
+            { id: 'd1',  name: 'Kevin Mac Allister', club: 'USG', pos: 'DEF', g: 2,  a: 1, rating: 7.3, risk: 'safe' },
+            { id: 'gk1', name: 'Colin Coosemans',    club: 'AND', pos: 'GK',  g: 0,  a: 0, rating: 7.3, risk: 'safe' },
+            { id: 'm2',  name: 'Bryan Heynen',       club: 'GNK', pos: 'MID', g: 5,  a: 4, rating: 7.4, risk: 'balanced' },
+            { id: 'd2',  name: 'Shogo Taniguchi',    club: 'GNT', pos: 'DEF', g: 1,  a: 1, rating: 7.2, risk: 'balanced' },
+            { id: 'gk2', name: 'Davy Roef',          club: 'GNT', pos: 'GK',  g: 0,  a: 0, rating: 7.2, risk: 'balanced' },
+            { id: 'f5',  name: 'Norman Bassette',    club: 'WES', pos: 'FWD', g: 10, a: 1, rating: 7.2, risk: 'differential' },
+            { id: 'f4',  name: 'Vincent Janssen',    club: 'ANT', pos: 'FWD', g: 7,  a: 2, rating: 7.2, risk: 'differential' },
+            { id: 'd3',  name: 'Marlon Fossey',      club: 'STA', pos: 'DEF', g: 2,  a: 3, rating: 7.1, risk: 'differential' }
+        ];
+        let PLAYER_MAP = Object.fromEntries(PLAYERS.map(p => [p.id, p]));
+
+        let ACTIVE_MATCHDAYS = [16, 17];
+        let MATCHDAY_DATES = {
+            16: '26–27 dec · Bevestigd',
+            17: '15–17 jan · Bevestigd'
+        };
+        let DATA_META = {
+            source: 'fallback',
+            lastUpdated: '25 dec 2026',
+            subtitle: 'Jupiler Pro League 2026–2027 · 18 clubs · Stand & vorm na SD 15 · Impliciete odds-moeilijkheid op de achtergrond'
+        };
+<!-- ... existing code ... -->
+        function sanitizeCaptains(rawCaptains) {
+            const nextGw = ACTIVE_MATCHDAYS[0] || 16;
+            const cId = PLAYER_MAP[rawCaptains?.[nextGw]?.c]?.id || PLAYERS[0]?.id || 'f1';
+            const vcId = PLAYER_MAP[rawCaptains?.[nextGw]?.vc]?.id || PLAYERS[1]?.id || 'm1';
+            return { [nextGw]: { c: cId, vc: vcId } };
+        }
+<!-- ... existing code ... -->
+        function getFixtureStatus(gw) {
+            return ACTIVE_MATCHDAYS.includes(Number(gw)) ? 'Bevestigd' : 'Niet bevestigd';
+        }
+<!-- ... existing code ... -->
+        function renderTicker() {
+            const horizon = state.tickerHorizon === 1 ? 1 : Math.min(2, ACTIVE_MATCHDAYS.length);
+            const q = (document.getElementById('ticker-search')?.value || '').trim().toLowerCase();
+            const gws = ACTIVE_MATCHDAYS.slice(0, horizon);
+
+            document.getElementById('ticker-thead').innerHTML = `
+                <tr>
+                    <th class="py-3 px-4">#</th>
+                    <th class="py-3 px-4">Club</th>
+                    ${gws.map(gw => {
+                        const dateSub = MATCHDAY_DATES[gw] || 'Bevestigd';
+                        return `<th class="py-3 px-3 text-center">SD ${gw}<span class="block text-[9px] font-semibold text-emerald-400 normal-case">${dateSub}</span></th>`;
+                    }).join('')}
+                </tr>
+            `;
+<!-- ... existing code ... -->
+        function renderCleanSheets() {
+            const maxH = Math.min(2, ACTIVE_MATCHDAYS.length);
+            const horizon = Number(document.getElementById('cs-horizon')?.value || state.tickerHorizon || maxH) === 1 ? 1 : maxH;
+            const sort = document.getElementById('cs-sort')?.value || 'xcs_desc';
+            const gws = ACTIVE_MATCHDAYS.slice(0, horizon);
+
+            document.getElementById('cs-thead').innerHTML = `
+                <tr>
+                    <th class="py-3 px-4">#</th>
+                    <th class="py-3 px-4">Club</th>
+                    ${gws.map(gw => `<th class="py-3 px-3 text-center">SD ${gw}<span class="block text-[9px] font-semibold text-emerald-400 normal-case">Bevestigd</span></th>`).join('')}
+                    <th class="py-3 px-4 text-center">Totaal xCS</th>
+                </tr>
+            `;
+<!-- ... existing code ... -->
+        function renderXgTable() {
+            const nextGw = ACTIVE_MATCHDAYS[0] || 16;
+            const sort = document.getElementById('xg-sort')?.value || 'eg16_desc';
+            const q = (document.getElementById('xg-search')?.value || '').trim().toLowerCase();
+
+            const rows = CLUBS
+                .filter(c => !q || c.name.toLowerCase().includes(q) || c.code.toLowerCase().includes(q))
+                .map(c => {
+                    const f16 = getClubFixtureInfo(c.code, nextGw);
+                    return { c, f16, egd16: f16.eg - f16.egc };
+                });
+<!-- ... existing code ... -->
+        function assignCaptainFromPick(playerId, role) {
+            const nextGw = ACTIVE_MATCHDAYS[0] || 16;
+            state.captains = sanitizeCaptains(state.captains);
+            state.captains[nextGw][role] = playerId;
+            saveState();
+            renderCaptains();
+            showToast(`${PLAYER_MAP[playerId].name} ingesteld als ${role.toUpperCase()} voor SD ${nextGw}`);
+        }
+
+        function renderCaptains() {
+            const nextGw = ACTIVE_MATCHDAYS[0] || 16;
+            const list = PLAYERS
+                .filter(p => state.captainRisk === 'all' || p.risk === state.captainRisk)
+                .map(p => {
+                    const f16 = getClubFixtureInfo(p.club, nextGw);
+                    const posWeight = p.pos === 'FWD' || p.pos === 'MID' ? 2.2 : p.pos === 'DEF' ? 1.4 : 1.0;
+                    const csBonus = (p.pos === 'GK' || p.pos === 'DEF') ? (f16.csPct * 0.04) : 0;
+                    const score = (p.rating * 1.4) + (f16.eg * posWeight) + ((p.g + p.a) * 0.25) + csBonus + (f16.isHome ? 0.6 : 0);
+                    return { p, f16, score };
+                })
+                .sort((a, b) => b.score - a.score);
+
+            const curC = state.captains?.[nextGw]?.c;
+            const curVc = state.captains?.[nextGw]?.vc;
+<!-- ... existing code ... -->
+        function updateDataStatusUI() {
+            const badge = document.getElementById('data-source-badge');
+            const mdBadge = document.getElementById('badge-matchdays');
+            const sub = document.getElementById('header-subtitle');
+            const hz1 = document.getElementById('hz-btn-1');
+            const capTab = document.getElementById('tab-btn-captains');
+            const nextGw = ACTIVE_MATCHDAYS[0] || 16;
+            const lastGw = ACTIVE_MATCHDAYS[ACTIVE_MATCHDAYS.length - 1] || nextGw;
+            const rangeLabel = nextGw === lastGw ? `SD ${nextGw}` : `SD ${nextGw}–${lastGw}`;
+
+            if (mdBadge) mdBadge.textContent = `${rangeLabel} Bevestigd`;
+            if (hz1) hz1.textContent = `SD ${nextGw}`;
+            if (capTab) capTab.textContent = `Captain Picks (SD ${nextGw})`;
+            if (sub && DATA_META.subtitle) sub.textContent = DATA_META.subtitle;
+
+            if (badge) {
+                if (DATA_META.source === 'live') {
+                    badge.className = 'px-2 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-500/40 text-cyan-300 text-[11px] font-bold';
+                    badge.textContent = `Live JSON (data.json) · ${DATA_META.lastUpdated}`;
+                } else {
+                    badge.className = 'px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-300 text-[11px] font-bold';
+                    badge.textContent = `Lokale fallback-data · ${DATA_META.lastUpdated}`;
+                }
+            }
+        }
+
+        async function loadExternalData() {
+            try {
+                const res = await fetch(`./data.json?t=${Date.now()}`, { cache: 'no-store' });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const json = await res.json();
+
+                if (Array.isArray(json.clubs) && json.clubs.length > 0) {
+                    CLUBS = json.clubs;
+                    CLUB_MAP = Object.fromEntries(CLUBS.map(c => [c.code, c]));
+                    AVG_HOME_EG = CLUBS.reduce((s, c) => s + c.hEg, 0) / CLUBS.length;
+                    AVG_AWAY_EG = CLUBS.reduce((s, c) => s + c.aEg, 0) / CLUBS.length;
+                }
+                if (json.fixtures && typeof json.fixtures === 'object') {
+                    CONFIRMED_FIXTURES = json.fixtures;
+                }
+                if (Array.isArray(json.players) && json.players.length > 0) {
+                    PLAYERS = json.players;
+                    PLAYER_MAP = Object.fromEntries(PLAYERS.map(p => [p.id, p]));
+                }
+                if (Array.isArray(json.activeMatchdays) && json.activeMatchdays.length > 0) {
+                    ACTIVE_MATCHDAYS = json.activeMatchdays.map(Number);
+                }
+                if (json.matchdayDates && typeof json.matchdayDates === 'object') {
+                    MATCHDAY_DATES = json.matchdayDates;
+                }
+                DATA_META = {
+                    source: 'live',
+                    lastUpdated: json.lastUpdated || 'onbekend',
+                    subtitle: json.subtitle || DATA_META.subtitle
+                };
+            } catch (e) {
+                DATA_META.source = 'fallback';
+            }
+        }
+
+        function renderAll() {
+            runSection('Fixture Ticker', renderTicker);
+            runSection('Clean Sheet %', renderCleanSheets);
+            runSection('EG & EGC', renderXgTable);
+            runSection('Captain Picks', renderCaptains);
+        }
+
+        async function bootApp() {
+            await loadExternalData();
+            loadState();
+            updateDataStatusUI();
+            syncControls();
+            renderAll();
+        }
+
+        if (document.readyState === 'loading') {
+            window.addEventListener('DOMContentLoaded', bootApp);
+        } else {
+            bootApp();
+        }
+    </script>
+</body>
+</html>
